@@ -4,6 +4,70 @@ weight: 20
 ---
 # Core WAAP Release Notes
 
+## 2.2.2 - 2026-12-07
+
+### Contents
+
+- core-waap proxy version: 2.2.1
+- helm chart version: 2.2.2
+- operator version: 2.2.2
+- coreruleset version: 4.25.2
+
+## Bug fixes
+
+Changes expected to improve the state of the world and are unlikely to have negative effects.
+
+- **operator**: Request paths are now normalized before routing and filtering. Previously, where the Coraza filter or CRS was disabled, `.`/`..` segments,
+  repeated slashes and escaped slashes allowed bypassing per-route protections, e.g. `//admin` was served with the protections of route `/`
+  instead of those of `/admin`.
+- **operator**: The health check listener now matches `/ready` and `/listeners` exactly, and the metrics listener `/metrics`.
+  Previously, the prefix match made the Envoy admin interface reachable on port 9902.
+  This port cannot be exposed outside the Kubernetes cluster, and the metrics service is disabled by default (`spec.operation.metrics.enabled`).
+
+## Minor behavior changes
+
+Changes that may cause incompatibilities for some users, but should not for most.
+
+- **operator**: Backends now receive the normalized request path, with `%2F` and `%5C` decoded to `/`.
+
+## 2.2.1 - 2026-12-07
+
+### Contents
+
+- core-waap proxy version: 2.2.1
+- helm chart version: 2.2.1
+- operator version: 2.2.1
+- coreruleset version: 4.25.2
+
+## New features and improvements
+
+Newly added capabilities/functionality or enhancements to existing features, such as better performance, usability, stability, or efficiency.
+
+- **operator**: Add a warning if `spec.operation.bufferLimitBytes` is smaller than the route's `spec.routes[].sizeEnforcement.request.body.maxSize`
+  on routes where the request body is buffered, and if it is smaller than 65535 bytes, which is not supported for HTTP/2.
+  See [Large Payloads](operation/large-payloads.md#corewaapservicespecoperationbufferlimitbytes) for details.
+
+## Bug fixes
+
+Changes expected to improve the state of the world and are unlikely to have negative effects.
+
+- **proxy**: Header validation supports nested comments for [`User-Agent`](https://www.rfc-editor.org/rfc/rfc9110.html#field.user-agent) and [`Via`](https://www.rfc-editor.org/rfc/rfc9110.html#field.via).
+- **proxy**: Header validation accepts parameters on the [`Sec-Purpose`](https://fetch.spec.whatwg.org/#sec-purpose-header) header.
+- **proxy**: Header validation accepts date and display string values ([RFC 9651](https://www.rfc-editor.org/rfc/rfc9651.html))
+  in structured headers such as `Priority`, `Sec-CH-UA` and `Signature-Input`.
+- **proxy**: Header validation accepts a `User-Agent` comment without preceding whitespace,
+  as sent by UptimeRobot (`Mozilla/5.0+(compatible; UptimeRobot/2.0; …)`).
+- **operator**: `spec.operation.bufferLimitBytes` now also limits request and response bodies of HTTP/2 requests; previously they were
+  limited to 16 MiB regardless of the configured value, so requests above 16 MiB were rejected with 413.
+
+## Minor behavior changes
+
+Changes that may cause incompatibilities for some users, but should not for most.
+
+- **operator**: The default of `spec.coraza.headerValidation.mode` changes from `BLOCK` to `DETECT`, so requests with invalid headers are logged but no longer blocked.
+  Set the mode to `BLOCK` explicitly to keep blocking them. Version 2.3.0 will change the default back to `BLOCK`.
+  See [Introducing header validation](configuration/coraza/coraza-header-validation.md#introducing-header-validation).
+
 ## 2.2.0 - 2026-10-29
 
 ### Contents
