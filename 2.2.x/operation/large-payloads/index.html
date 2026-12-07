@@ -299,8 +299,7 @@
 <p>Core WAAP applies payload limits at three distinct levels. They are complementary and serve different purposes, so it is important to understand which one applies to a given situation and how they interact:</p>
 <ol>
 <li>
-<p><strong>Core WAAP proxy connection buffer limit</strong> <em>(applies to requests and responses)</em>: the outermost limit. It is configured through <code>spec.operation.bufferLimitBytes</code> and is rendered as Envoy's <a href="https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/listener/v3/listener.proto" target="_blank" rel="noopener"><code>perConnectionBufferLimitBytes</code></a>
- on the listener. This is a <em>soft limit</em> (a high-watermark) on the size of the connection's read and write buffers, used for flow control and backpressure; it is <strong>not</strong> in itself a hard request-size limit. For payloads that stream straight through, exceeding it merely applies backpressure (Core WAAP proxy pauses reading until the buffer drains). It becomes a hard ceiling only for filters that must buffer the <em>full</em> body before they can act, such as the WAF body inspection or OpenAPI request body validation: a buffered <strong>request</strong> body that exceeds the limit is rejected with a 413 (Payload Too Large), and a buffered <strong>response</strong> body that exceeds it fails with a 500 (Internal Server Error). The default is 1 MiB. Because every buffering filter is bounded by this limit, it effectively bounds the two levels below it: the WAF can never scan more of a body than fits within this buffer. It is described in <a href="#corewaapservicespecoperationbufferlimitbytes"><code>CoreWaapService.spec.operation.bufferLimitBytes</code></a>
+<p><strong>Core WAAP proxy connection buffer limit</strong> <em>(applies to requests and responses)</em>: the outermost limit. It is configured through <code>spec.operation.bufferLimitBytes</code>. This is a <em>soft limit</em> (a high-watermark) on the size of the connection's read and write buffers, used for flow control and backpressure; it is <strong>not</strong> in itself a hard request-size limit. For payloads that stream straight through, exceeding it merely applies backpressure (Core WAAP proxy pauses reading until the buffer drains). It becomes a hard ceiling only for filters that must buffer the <em>full</em> body before they can act, such as the WAF body inspection or OpenAPI request body validation: a buffered <strong>request</strong> body that exceeds the limit is rejected with a 413 (Payload Too Large), and a buffered <strong>response</strong> body that exceeds it fails with a 500 (Internal Server Error). The default is 1 MiB. Because every buffering filter is bounded by this limit, it effectively bounds the two levels below it: the WAF can never scan more of a body than fits within this buffer. It is described in <a href="#corewaapservicespecoperationbufferlimitbytes"><code>CoreWaapService.spec.operation.bufferLimitBytes</code></a>
  below.</p>
 </li>
 <li>
@@ -318,7 +317,7 @@
 .</p>
 <h2 id="level-1-core-waap-proxy-connection-buffer-limit">Level 1: Core WAAP proxy connection buffer limit</h2>
 <h3 id="corewaapservicespecoperationbufferlimitbytes">CoreWaapService.spec.operation.bufferLimitBytes</h3>
-<p>The parameter <em>CoreWaapService.spec.operation.bufferLimitBytes</em> is rendered as Envoy's <em>perConnectionBufferLimitBytes</em> on the listener and is the outermost of the <a href="#three-levels-of-limits">three levels of limits</a>
+<p>The parameter <em>CoreWaapService.spec.operation.bufferLimitBytes</em> is the outermost of the <a href="#three-levels-of-limits">three levels of limits</a>
 . It is a <em>soft limit</em> (a high-watermark) on the size of each connection's read and write buffers: Core WAAP proxy uses it for flow control, applying backpressure (pausing reads until the buffer drains) rather than rejecting data outright. As long as no filter needs to buffer the body, payloads of any size stream through without being limited by this setting.</p>
 <p>It only becomes an effective size ceiling when a filter must buffer the <em>full</em> body before it can act, such as the WAF body inspection (<code>spec.coraza</code> with body access) or OpenAPI request body validation. In that case, such a filter cannot complete once the buffered body exceeds the limit, so Core WAAP returns a local reply:</p>
 <ul>
@@ -342,7 +341,15 @@
 </li>
 </ul>
 <p>Therefore, while aiming to support larger payloads, it is crucial to balance the limit with available system resources and typical data processing patterns to prevent detrimental memory-related issues.</p>
-<h2 id="level-2-waf-body-scanning-limits">Level 2: WAF body scanning limits</h2>
+<div class="usp-admonition usp-admonition--warning">
+    <p class="usp-admonition__title">Warning</p>
+    <p>Core WAAP emits a configuration warning in two cases:</p>
+<ul>
+<li><em>CoreWaapService.spec.operation.bufferLimitBytes</em> is smaller than a route's <code>spec.routes[].sizeEnforcement.request.body.maxSize</code> while the request body is buffered on that route (see <a href="#interaction-with-waf-buffering-limits">Interaction with WAF buffering limits</a>
+). Requests within the allowed <em>maxSize</em> but above the buffer limit are then rejected with 413 (Payload Too Large).</li>
+<li><em>CoreWaapService.spec.operation.bufferLimitBytes</em> is smaller than 65535 bytes, which is not supported for HTTP/2.</li>
+</ul>
+  </div><h2 id="level-2-waf-body-scanning-limits">Level 2: WAF body scanning limits</h2>
 <p>The Coraza WAF body scanning limits operate <em>within</em> the Core WAAP proxy connection buffer limit (level 1) and govern whether (and how much of) a request or response body is parsed and scanned for threats.</p>
 <h3 id="corewaapservicespeccorazaenabled">CoreWaapService.spec.coraza.enabled</h3>
 <p>Coraza Web Application Firewall functionality within Core WAAP is governed by the <em>CoreWaapService.spec.coraza.enabled</em> setting. Request and/or response payload scanning, and subsequent data buffering, are only enabled when this setting is enabled.</p>

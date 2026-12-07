@@ -213,9 +213,9 @@
 
 for valid syntax and length.
 Request headers not listed there are not validated.</li>
-<li>By default, header validation is active in mode BLOCK:
-a request with at least one invalid header is rejected with status code 403.
-In mode DETECT, such requests are logged but not blocked.</li>
+<li>By default, header validation is active in mode DETECT:
+a request with at least one invalid header is logged but not blocked.
+In mode BLOCK, such requests are rejected with status code 403.</li>
 <li>Header validation does not depend on CRS, it is also active on routes where CRS is disabled.
 It is only inactive where the Coraza filter is disabled
 (<code>spec.coraza.enabled</code> or <code>spec.routes[].coraza.enabled</code>).</li>
@@ -322,13 +322,13 @@ via <code>spec.coraza.headerValidation.exceptions</code> (header names are case-
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;x-legacy-client&#34;</span></span></span></code></pre></div>
 <h2 id="introducing-header-validation">Introducing header validation</h2>
 <p>To introduce header validation without blocking legitimate traffic,
-it is recommended to first use mode DETECT, add exceptions for headers
+it is recommended to start with the default mode DETECT, add exceptions for headers
 legitimately reported as invalid, and then switch to mode BLOCK:</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">spec</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="p">[</span><span class="l">...]</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">coraza</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">headerValidation</span><span class="p">:</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">DETECT</span></span></span></code></pre></div>
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l">BLOCK</span></span></span></code></pre></div>
 <p>To disable header validation completely, set <code>spec.coraza.headerValidation.enabled</code> to <code>false</code>.</p>
 <h2 id="validated-headers">Validated headers</h2>
 <div class="usp-table">
