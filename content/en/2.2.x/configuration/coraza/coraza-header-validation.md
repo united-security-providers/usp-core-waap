@@ -10,9 +10,9 @@ weight: 80
 * Header validation checks the request headers listed [below](#validated-headers)
   for valid syntax and length.
   Request headers not listed there are not validated.
-* By default, header validation is active in mode BLOCK:
-  a request with at least one invalid header is rejected with status code 403.
-  In mode DETECT, such requests are logged but not blocked.
+* By default, header validation is active in mode DETECT:
+  a request with at least one invalid header is logged but not blocked.
+  In mode BLOCK, such requests are rejected with status code 403.
 * Header validation does not depend on CRS, it is also active on routes where CRS is disabled.
   It is only inactive where the Coraza filter is disabled
   (`spec.coraza.enabled` or `spec.routes[].coraza.enabled`).
@@ -62,7 +62,7 @@ spec:
 ## Introducing header validation
 
 To introduce header validation without blocking legitimate traffic,
-it is recommended to first use mode DETECT, add exceptions for headers
+it is recommended to start with the default mode DETECT, add exceptions for headers
 legitimately reported as invalid, and then switch to mode BLOCK:
 
 ```yaml
@@ -70,7 +70,7 @@ spec:
   [...]
   coraza:
     headerValidation:
-      mode: DETECT
+      mode: BLOCK
 ```
 
 To disable header validation completely, set `spec.coraza.headerValidation.enabled` to `false`.

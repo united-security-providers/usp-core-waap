@@ -2646,7 +2646,7 @@ Header validation settings (validates request headers), enabled by default; note
           Mode (DETECT = traffic identified as suspicious is logged but not blocked; BLOCK = traffic identified as suspicious is blocked) <br/>
           <br/>
             <i>Enum</i>: BLOCK, DETECT<br/>
-            <i>Default</i>: BLOCK<br/>
+            <i>Default</i>: DETECT<br/>
         </td>
         <td>false</td>
       </tr></tbody>
@@ -3496,7 +3496,7 @@ Operation related settings to be used for the Core WAAP Kubernetes deployment; t
         <td><b>bufferLimitBytes</b></td>
         <td>integer</td>
         <td>
-          Maximum body size for processing requests and responses (Envoy's perConnectionBufferLimitBytes on listener; also make sure that Coraza body limits are set accordingly) <br/>
+          Maximum body size for processing requests and responses (also make sure that Coraza body limits are set accordingly) <br/>
           <br/>
             <i>Default</i>: 1048576<br/>
             <i>Minimum</i>: 1<br/>
