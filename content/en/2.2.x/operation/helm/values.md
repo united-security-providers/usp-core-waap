@@ -5,7 +5,7 @@ weight: 190
 ---
 # usp-core-waap-operator {#usp-core-waap-operator}
 
-![Version: 2.2.1](https://img.shields.io/badge/Version-2.2.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.2.1](https://img.shields.io/badge/AppVersion-2.2.1-informational?style=flat-square)
+![Version: 2.2.2](https://img.shields.io/badge/Version-2.2.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.2.2](https://img.shields.io/badge/AppVersion-2.2.2-informational?style=flat-square)
 
 Helm chart for the USP Core WAAP operator.
 
@@ -36,7 +36,7 @@ Helm chart for the USP Core WAAP operator.
 | operator.securityContext.runAsNonRoot | bool | `true` | Indicates that the container must run as a non-root user (defaults to `true`). |
 | operator.securityContext.runAsUser | int | `185` | The UID to run the entrypoint of the container process (defaults to `185`). |
 | operator.serviceAccount | string | `"usp-core-waap-operator"` | Name of service account |
-| operator.version | string | `"2.2.1"` | Version of operator to deploy |
+| operator.version | string | `"2.2.2"` | Version of operator to deploy |
 
 ---
 

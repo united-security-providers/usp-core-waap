@@ -4,6 +4,32 @@ weight: 20
 ---
 # Core WAAP Release Notes
 
+## 2.2.2 - 2026-12-07
+
+### Contents
+
+- core-waap proxy version: 2.2.1
+- helm chart version: 2.2.2
+- operator version: 2.2.2
+- coreruleset version: 4.25.2
+
+## Bug fixes
+
+Changes expected to improve the state of the world and are unlikely to have negative effects.
+
+- **operator**: Request paths are now normalized before routing and filtering. Previously, where the Coraza filter or CRS was disabled, `.`/`..` segments,
+  repeated slashes and escaped slashes allowed bypassing per-route protections, e.g. `//admin` was served with the protections of route `/`
+  instead of those of `/admin`.
+- **operator**: The health check listener now matches `/ready` and `/listeners` exactly, and the metrics listener `/metrics`.
+  Previously, the prefix match made the Envoy admin interface reachable on port 9902.
+  This port cannot be exposed outside the Kubernetes cluster, and the metrics service is disabled by default (`spec.operation.metrics.enabled`).
+
+## Minor behavior changes
+
+Changes that may cause incompatibilities for some users, but should not for most.
+
+- **operator**: Backends now receive the normalized request path, with `%2F` and `%5C` decoded to `/`.
+
 ## 2.2.1 - 2026-12-07
 
 ### Contents
